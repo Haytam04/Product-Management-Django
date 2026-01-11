@@ -35,15 +35,30 @@ def get_product_magasin_links(username):
         """
         return [dict(r) for r in session.run(query, username=username)]
 
-def create_product_for_supplier(username, name, price):
+def create_product_for_supplier(username, name, price, quantity):
+    total_price = price * quantity
+
     with driver.session() as session:
         query = """
         MATCH (s:Fournisseur {username: $username})
-        CREATE (p:Product {name: $name, price: $price})
+        CREATE (p:Product {
+            name: $name,
+            price: $price,
+            quantity: $quantity,
+            totalPrice: $total_price
+        })
         CREATE (s)-[:FOURNIT]->(p)
         RETURN p
         """
-        return session.run(query, username=username, name=name, price=price).single()["p"]
+        return session.run(
+            query,
+            username=username,
+            name=name,
+            price=price,
+            quantity=quantity,
+            total_price=total_price
+        ).single()["p"]
+
 
 def get_products_for_supplier(username):
     with driver.session() as session:
@@ -53,15 +68,29 @@ def get_products_for_supplier(username):
         """
         return [record["p"] for record in session.run(query, username=username)]
 
-def update_product_for_supplier(username, old_name, new_name, new_price):
+def update_product_for_supplier(username, old_name, new_name, new_price, new_quantity):
+    total_price = new_price * new_quantity
+
     with driver.session() as session:
         query = """
         MATCH (s:Fournisseur {username: $username})-[:FOURNIT]->(p:Product {name: $old_name})
-        SET p.name = $new_name, p.price = $new_price
+        SET 
+            p.name = $new_name,
+            p.price = $new_price,
+            p.quantity = $new_quantity,
+            p.totalPrice = $total_price
         RETURN p
         """
-        session.run(query, username=username, old_name=old_name,
-                    new_name=new_name, new_price=new_price)
+        session.run(
+            query,
+            username=username,
+            old_name=old_name,
+            new_name=new_name,
+            new_price=new_price,
+            new_quantity=new_quantity,
+            total_price=total_price
+        )
+
 
 
 # ---------------------------
