@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold mb-4">Magasins Management</h2>
+
+    <!-- ADD MAGASIN -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">➕ Add New Magasin</h5>
+        </div>
+
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="add_magasin">
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Name</label>
+                    <input class="form-control" name="name" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Location</label>
+                    <input class="form-control" name="location" required>
+                </div>
+
+                <button class="btn btn-success px-4">Add Magasin</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">🏪 Magasins List</h5>
+        </div>
+
+        <div class="card-body p-0">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for m in magasins %}
+                    <tr>
+                        <td class="fw-semibold">{{ m.name }}</td>
+                        <td>{{ m.location }}</td>
+
+                        <td class="text-center">
+                            <button class="btn btn-warning btn-sm me-1"
+                                    onclick="toggleEdit('{{ m.name }}')">
+                                Edit
+                            </button>
+
+                            <a href="{% url 'delete_magasin' m.name %}"
+                               onclick="return confirm('Supprimer ce magasin ?');"
+                               class="btn btn-danger btn-sm">
+                               Delete
+                            </a>
+                        </td>
+                    </tr>
+
+                    <!-- INLINE EDIT FORM -->
+                    <tr id="edit-{{ m.name }}" style="display:none;">
+                        <td colspan="3">
+                            <div class="card border shadow-sm p-4">
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="form_type" value="edit_magasin">
+                                    <input type="hidden" name="old_name" value="{{ m.name }}">
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">New Name</label>
+                                        <input class="form-control" name="new_name" value="{{ m.name }}" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">New Location</label>
+                                        <input class="form-control" name="new_location" value="{{ m.location }}" required>
+                                    </div>
+
+                                    <button class="btn btn-primary">Save</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function toggleEdit(name) {
+    let row = document.getElementById("edit-" + name);
+    row.style.display = row.style.display === "none" ? "" : "none";
+}
+</script>
+
+{% endblock %}

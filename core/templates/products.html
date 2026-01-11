@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- PAGE TITLE -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold">Products Management</h2>
+    </div>
+
+    <!-- ADD PRODUCT -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">➕ Add a New Product</h5>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="add_product">
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Product Name</label>
+                    <input type="text" name="name" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Price</label>
+                    <input type="number" step="0.01" name="price" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Magasin</label>
+                    <select name="magasin" class="form-select" required>
+                        <option value="" selected disabled>Select Magasin</option>
+                        {% for m in magasins %}
+                        <option value="{{ m.name }}">{{ m.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button class="btn btn-primary px-4">Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PRODUCTS TABLE -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">📦 Products List</h5>
+        </div>
+
+        <div class="card-body p-0">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Magasin</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for p in products %}
+                    <tr>
+                        <td class="fw-semibold">{{ p.name }}</td>
+                        <td>{{ p.price }} MAD</td>
+                        <td>
+                            {% for row in product_links %}
+                                {% if row.product == p.name %}
+                                    {% if row.magasins|length == 0 %}
+                                        <span class="text-muted">None</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ row.magasins|join:", " }}</span>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+
+                        <td class="text-center">
+                            <button class="btn btn-warning btn-sm me-1" onclick="toggleEdit('{{ p.name }}')">
+                                Edit
+                            </button>
+                            <a href="{% url 'delete_product' p.name %}"
+                               onclick="return confirm('Delete this product?');"
+                               class="btn btn-danger btn-sm">
+                               Delete
+                            </a>
+                        </td>
+                    </tr>
+
+                    <!-- INLINE EDIT FORM -->
+                    <tr id="edit-{{ p.name }}" style="display:none;">
+                        <td colspan="4">
+                            <div class="card border shadow-sm p-4">
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="form_type" value="edit_product">
+                                    <input type="hidden" name="old_name" value="{{ p.name }}">
+
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-semibold">New Name</label>
+                                            <input type="text" name="new_name" class="form-control" value="{{ p.name }}" required>
+                                        </div>
+
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-semibold">New Price</label>
+                                            <input type="number" step="0.01" name="new_price" class="form-control" value="{{ p.price }}" required>
+                                        </div>
+                                    </div>
+
+                                    <button class="btn btn-primary">Save Changes</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function toggleEdit(name) {
+    let row = document.getElementById("edit-" + name);
+    row.style.display = row.style.display === "none" ? "" : "none";
+}
+</script>
+
+{% endblock %}
